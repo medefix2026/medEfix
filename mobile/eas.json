@@ -1,9 +1,19 @@
 {
-  "cli": { "version": ">= 12.0.0" },
+  "cli": { "version": ">= 12.0.0", "appVersionSource": "local" },
   "build": {
+    "preview": {
+      "distribution": "internal",
+      "android": { "buildType": "apk" },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://medefix-backend-668024861881.asia-south1.run.app"
+      }
+    },
     "production": {
       "android": { "buildType": "app-bundle" },
-      "environment": "production"
+      "environment": "production",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://medefix-backend-668024861881.asia-south1.run.app"
+      }
     }
   }
 }

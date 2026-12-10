@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -52,6 +53,14 @@ app.include_router(service_request_router)
 @app.on_event("startup")
 def startup() -> None:
     init_db()
+    # One-off demo seeding: set SEED_DEMO_DATA=1 on the Cloud Run service.
+    # Idempotent, and never blocks startup if it fails.
+    if os.getenv("SEED_DEMO_DATA") == "1":
+        try:
+            from .scripts.seed_dummy_data import main as seed_demo_data
+            seed_demo_data()
+        except Exception as exc:  # noqa: BLE001
+            print(f"Demo seeding skipped: {exc}")
 
 
 @app.get("/health")

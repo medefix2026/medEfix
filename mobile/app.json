@@ -40,7 +40,9 @@
         "READ_EXTERNAL_STORAGE",
         "WRITE_EXTERNAL_STORAGE",
         "ACCESS_COARSE_LOCATION",
-        "ACCESS_FINE_LOCATION"
+        "ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
       ]
     },
     "plugins": [
@@ -50,6 +52,12 @@
           "locationWhenInUsePermission": "This app uses your location to show nearby pharmacies, services and delivery options."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "fdc41d11-d696-4314-8eec-f2d4071ae250"
+      }
+    },
+    "owner": "ridhi26"
   }
 }

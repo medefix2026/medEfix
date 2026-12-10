@@ -244,10 +244,27 @@ def seed(session: Session) -> None:
     ])
 
 
+# Real admin logins, created if missing (existing accounts are left untouched).
+ADMINS = [
+    ("admin@medefix.com", "MedEfix Admin", "medefix2026"),
+    ("ridhisoni920@gmail.com", "Ridhi Soni", "ridhi12345"),
+]
+
+
+def ensure_admins(session: Session) -> None:
+    for email, name, password in ADMINS:
+        if session.exec(select(User).where(User.email == email)).first():
+            continue
+        session.add(User(email=email, full_name=name, hashed_password=get_password_hash(password), role="admin", approval_status="approved"))
+        print(f"Created admin {email}")
+
+
 def main() -> None:
     engine.echo = False
     init_db()
     with Session(engine) as session:
+        ensure_admins(session)
+        session.commit()
         if session.exec(select(User).where(User.email == "admin@medefix.demo")).first():
             print("Demo data already present; skipping.")
             return
