@@ -10,6 +10,7 @@ Every demo account uses the password "Demo@123".
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime, timedelta, timezone
 
 from sqlmodel import Session, select
@@ -244,15 +245,22 @@ def seed(session: Session) -> None:
     ])
 
 
-# Real admin logins, created if missing (existing accounts are left untouched).
-ADMINS = [
-    ("admin@medefix.com", "MedEfix Admin", "medefix2026"),
-    ("ridhisoni920@gmail.com", "Ridhi Soni", "ridhi12345"),
-]
+def load_admins() -> list[tuple[str, str, str]]:
+    """Real admin logins from the SEED_ADMINS env var, never from source.
+
+    Format: "email|Full Name|password;email|Full Name|password".
+    """
+    admins = []
+    for entry in os.getenv("SEED_ADMINS", "").split(";"):
+        parts = [p.strip() for p in entry.split("|")]
+        if len(parts) == 3 and all(parts):
+            admins.append((parts[0], parts[1], parts[2]))
+    return admins
 
 
 def ensure_admins(session: Session) -> None:
-    for email, name, password in ADMINS:
+    """Create real admins that are missing; existing accounts are left untouched."""
+    for email, name, password in load_admins():
         if session.exec(select(User).where(User.email == email)).first():
             continue
         session.add(User(email=email, full_name=name, hashed_password=get_password_hash(password), role="admin", approval_status="approved"))
